@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (NotifyIcon). Part of .NET itself, not a NuGet package. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Lets the project build (not run) on macOS/Linux too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Swivel</RootNamespace>
+    <AssemblyName>Swivel</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>Swivel</Product>
+    <Company>Swivel contributors</Company>
+    <Copyright>Copyright (c) Swivel contributors. MIT licence.</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <!-- WPF0001: ThemeMode (Fluent) is marked experimental in .NET 9/10. -->
+    <!-- WFO0003: a WinForms hint about DPI in app.manifest. This is a WPF app, so the manifest is the right place. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <!-- Icons are optional at build time, so the app builds before the artwork exists. -->
+  <PropertyGroup Condition="Exists('..\..\assets\swivel.ico')">
+    <ApplicationIcon>..\..\assets\swivel.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Layouts, monitor matching and shortcut text: plain .NET, unit-tested in tests/Swivel.Core.Tests. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Swivel.Core\Swivel.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\*.ico" LogicalName="Swivel.Assets.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,122 @@
+name: Release
+
+# Push a tag like v0.1.0 to build the installer and publish a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+# No permissions by default. Each job asks only for what it needs.
+permissions: {}
+
+jobs:
+  # Builds and hashes the installer. Read-only: this job can't change the repo or publish anything.
+  build:
+    runs-on: windows-2025  # image ships .NET 10 SDK and Inno Setup 6
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      REF_NAME: ${{ github.ref_name }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Read version from tag
+        run: |
+          $version = $env:REF_NAME.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3 (got $env:REF_NAME)" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      # A failing test stops the release here, before anything is built or published.
+      - name: Test
+        run: |
+          dotnet restore tests/Swivel.Core.Tests/Swivel.Core.Tests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw "Restore failed" }
+          dotnet test tests/Swivel.Core.Tests/Swivel.Core.Tests.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "Tests failed" }
+
+      # A normal folder (Swivel.exe plus the .NET runtime files), not a single-file exe:
+      # single-file with native libraries unpacks DLLs to %TEMP% at run time.
+      - name: Publish
+        run: >
+          dotnet publish src/Swivel/Swivel.csproj -c Release -r win-x64
+          --self-contained true
+          "-p:Version=$env:VERSION"
+          -o publish
+
+      # ---------------------------------------------------------------------
+      # OPTIONAL CODE SIGNING: disabled. Unsigned builds show a SmartScreen warning.
+      # To enable later, sign publish\Swivel.exe here (before the installer is
+      # built), then sign dist\Swivel-Setup-*.exe after "Build installer".
+      # Signing must stay in this job, before "Write SHA256SUMS", so the
+      # checksums and the attestation cover the signed files.
+      # Options:
+      #   - SignPath Foundation (free for open-source): signpath/github-action-submit-signing-request
+      #   - Azure Artifact Signing (paid, monthly): azure/artifact-signing-action
+      # Pin any signing action to a full commit SHA, as below.
+      # ---------------------------------------------------------------------
+      - name: Sign Swivel.exe (disabled)
+        if: ${{ false }}
+        run: Write-Host "Code signing not configured yet"
+
+      - name: Build installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup not found on runner image (expected $iscc)" }
+          & $iscc "/DAppVersion=$env:VERSION" installer\swivel.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: Write SHA256SUMS
+        run: |
+          $lines = Get-ChildItem dist -File -Filter *.exe | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+          }
+          # LF line endings so `sha256sum -c` works on macOS/Linux too.
+          [IO.File]::WriteAllText((Join-Path $PWD 'dist\SHA256SUMS'), ($lines -join "`n") + "`n")
+          Get-Content dist\SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Publishes what the build job made. It never checks out or runs the repo's code.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the release
+      id-token: write      # sign the build provenance attestation
+      attestations: write  # store the attestation
+    env:
+      REF_NAME: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/Swivel-Setup-*.exe
+
+      # REF_NAME was checked against ^v\d+\.\d+\.\d+$ in the build job, which this job needs.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="${REF_NAME#v}"
+          gh release create "$REF_NAME" dist/* --title "Swivel $version" --generate-notes

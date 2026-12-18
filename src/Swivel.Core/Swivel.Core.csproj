@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The parts of Swivel that don't call Windows: saved layouts, monitor matching, shortcut text and the
+    preview geometry. Plain net10.0 (not -windows) so the tests build and run on any OS.
+    No NuGet packages: only .NET itself.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Swivel</RootNamespace>
+    <AssemblyName>Swivel.Core</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>Swivel</Product>
+    <Company>Swivel contributors</Company>
+    <Copyright>Copyright (c) Swivel contributors. MIT licence.</Copyright>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+</Project>

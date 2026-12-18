@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font:13px -apple-system,Segoe UI,sans-serif}
+.p{padding:14px 20px}.light{background:#F3F3F3;color:#222}.dark{background:#1F1F1F;color:#eee}
+h2{margin:0 0 8px;font-size:14px}.row{display:flex;align-items:flex-end;gap:14px;margin-bottom:12px;flex-wrap:nowrap}
+img{display:block}.z{image-rendering:pixelated}.cap{font-size:10px;opacity:.6;text-align:center;margin-top:2px}
+</style></head><body><script>
+const A=[16,20,24,32,40,48,64,128,256], T=[16,20,24,32];
+const cell=(src,w,cap,z)=>`<div><img ${z?'class="z"':''} src="${src}" width="${w}"><div class="cap">${cap}</div></div>`;
+for(const [m,t] of [["light","black"],["dark","white"]]){
+  let h=`<div class="p ${m}"><h2>${m} · app icon 1x</h2><div class="row">`;
+  for(const s of A) h+=cell(`final/app-${s}.png`,s,s);
+  h+=`</div><h2>app icon 4x zoom (16–48)</h2><div class="row">`;
+  for(const s of A.slice(0,6)) h+=cell(`final/app-${s}.png`,s*4,s+" ×4",1);
+  h+=`</div><h2>tray (${t}) 1x and 4x</h2><div class="row">`;
+  for(const s of T) h+=cell(`final/tray-${t}-${s}.png`,s,s);
+  for(const s of T) h+=cell(`final/tray-${t}-${s}.png`,s*4,s+" ×4",1);
+  document.write(h+"</div></div>");
+}
+</script></body></html>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unit tests for Swivel.Core. Runs on any OS: dotnet test tests/Swivel.Core.Tests
+    Test packages are Microsoft's own (MSTest), pinned to exact versions and locked with hashes in
+    packages.lock.json. They are only used here: nothing in this project is published or shipped.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <RootNamespace>Swivel.Tests</RootNamespace>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[18.13.0]" />
+    <PackageReference Include="MSTest.TestAdapter" Version="[4.5.3]" />
+    <PackageReference Include="MSTest.TestFramework" Version="[4.5.3]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Swivel.Core\Swivel.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;font:14px -apple-system,Segoe UI,sans-serif}
+.half{padding:18px 22px}
+.light{background:#F3F3F3;color:#222}.dark{background:#1F1F1F;color:#eee}
+h2{margin:0 0 10px;font-size:15px}
+.row{display:flex;align-items:flex-end;gap:16px;margin:0 0 18px}
+.lab{width:70px;font-weight:600}
+img{display:block}.z{image-rendering:pixelated}
+.cap{font-size:10px;opacity:.6;text-align:center;margin-top:3px}
+.tray{display:flex;gap:10px;align-items:flex-end;margin-left:10px;padding:6px 10px;border-radius:6px}
+.light .tray{background:#E6E6E6}.dark .tray{background:#2B2B2B}
+</style></head><body>
+<script>
+const V=[["a-pair","A Pair"],["b-turn","B Turn"],["c-loop","C Loop"]];
+for(const [mode,t] of [["light","black"],["dark","white"]]){
+  let h=`<div class="half ${mode}"><h2>${mode} background · tray = ${t} glyph</h2>`;
+  for(const [v,n] of V){
+    h+=`<div class="row"><div class="lab">${n}</div>`;
+    for(const s of [128,48,32,16]) h+=`<div><img src="png/${v}-${s==128?256:s}.png" width="${s}"><div class="cap">${s==128?"256":s}</div></div>`;
+    h+=`<div><img class="z" src="png/${v}-16.png" width="64"><div class="cap">16 ×4</div></div>`;
+    h+=`<div class="tray"><div><img src="png/${v}-tray-${t}-32.png" width="32"><div class="cap">tray 32</div></div><div><img src="png/${v}-tray-${t}-16.png" width="16"><div class="cap">16</div></div><div><img class="z" src="png/${v}-tray-${t}-16.png" width="64"><div class="cap">16 ×4</div></div></div></div>`;
+  }
+  document.write(h+"</div>");
+}
+</script></body></html>
