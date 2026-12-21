@@ -45,6 +45,21 @@ public sealed class PreviewGeometryTests
     }
 
     [TestMethod]
+    public void SidePortrait_ReportedInUnrotatedShape_IsStillDrawnTall()
+    {
+        // Seen on a real PC: Windows gave the rotated pen display as 1920x1080 with rotation 90.
+        var rects = PreviewGeometry.Layout(new[]
+        {
+            D(0, 0, 2560, 1440, primary: true),
+            D(2560, 0, 1920, 1080, rot: DisplayRotation.Portrait),
+        }, BoxW, BoxH);
+
+        Assert.IsGreaterThan(rects[1].Width, rects[1].Height);
+        Assert.IsGreaterThanOrEqualTo(rects[0].X + rects[0].Width, rects[1].X);
+        AssertInsideBox(rects);
+    }
+
+    [TestMethod]
     public void Drawing_PenBelow_IsUnderTheMain()
     {
         var rects = PreviewGeometry.Layout(new[] { D(0, 0, 2560, 1440, true), D(320, 1440, 1920, 1080) }, BoxW, BoxH);

@@ -62,7 +62,8 @@ public partial class MainWindow : Window
     {
         if (ItemOf(sender) is not { } item) return;
         var profile = item.Profile;
-        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = PlacementMode.Bottom };
+        // The "…" button uses the icon font; set the window's text font so the menu doesn't inherit it and show boxes.
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = PlacementMode.Bottom, FontFamily = FontFamily };
 
         menu.Items.Add(Item("Rename…", () =>
         {

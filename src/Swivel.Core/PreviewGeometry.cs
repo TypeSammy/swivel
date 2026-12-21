@@ -20,7 +20,7 @@ public static class PreviewGeometry
         if (displays is null || displays.Count == 0) return result;
 
         double minX = displays.Min(d => d.X), minY = displays.Min(d => d.Y);
-        double maxX = displays.Max(d => d.X + d.Width), maxY = displays.Max(d => d.Y + d.Height);
+        double maxX = displays.Max(d => d.X + DrawSize(d).W), maxY = displays.Max(d => d.Y + DrawSize(d).H);
         double w = maxX - minX, h = maxY - minY;
         if (w <= 0 || h <= 0) return result;
 
@@ -31,11 +31,19 @@ public static class PreviewGeometry
         foreach (var d in displays)
         {
             double x = offsetX + (d.X - minX) * scale, y = offsetY + (d.Y - minY) * scale;
-            double rw = Math.Max(0, d.Width * scale), rh = Math.Max(0, d.Height * scale);
+            var (dw, dh) = DrawSize(d);
+            double rw = Math.Max(0, dw * scale), rh = Math.Max(0, dh * scale);
             // Small gap so touching screens read as two.
             if (rw > 4 && rh > 4) { x += 1.5; y += 1.5; rw -= 3; rh -= 3; }
             result.Add(new PreviewRect(x, y, rw, rh, d.Primary));
         }
         return result;
     }
+
+    /// <summary>
+    /// The size to draw a display at. Windows can report a rotated screen's mode in its un-rotated (wide) shape,
+    /// so a portrait display that comes back wider than tall is swapped to look portrait in the preview.
+    /// </summary>
+    private static (double W, double H) DrawSize(DisplaySettings d) =>
+        d.IsPortrait && d.Width > d.Height ? (d.Height, d.Width) : (d.Width, d.Height);
 }
